@@ -9,12 +9,16 @@ action_flag_seen=false
 dry_run=false
 gui_mode="auto"
 tpm_mode="prompt"
+niri_mode="prompt"
+niri_desktop_mode="prompt"
 
 usage() {
-    echo "Usage: $0 [--dry-run] [--overwrite|--backup|--skip] [--gui|--no-gui] [--tpm|--no-tpm]"
+    echo "Usage: $0 [--dry-run] [--overwrite|--backup|--skip] [--gui|--no-gui] [--tpm|--no-tpm] [--niri|--no-niri] [--niri-desktop|--no-niri-desktop]"
     echo "Link configuration files and optionally install TPM; install applications separately."
-    echo "  --gui / --no-gui  Include / skip Alacritty, Kitty, and Zathura configs."
+    echo "  --gui / --no-gui  Include / skip GUI tool configs and portals."
     echo "  --tpm / --no-tpm  Install / skip the tmux plugin manager."
+    echo "  --niri / --no-niri  Add / skip the shared keyboard include in an existing Niri config."
+    echo "  --niri-desktop / --no-niri-desktop  Add / skip the app-specific Niri include."
 }
 
 while [[ $# -gt 0 ]]; do
@@ -26,6 +30,20 @@ while [[ $# -gt 0 ]]; do
                 exit 2
             fi
             tpm_mode="${1#--}"
+            ;;
+        --niri|--no-niri)
+            if [[ "$niri_mode" != "prompt" ]]; then
+                echo "ERROR: choose only one of --niri or --no-niri" >&2
+                exit 2
+            fi
+            niri_mode="${1#--}"
+            ;;
+        --niri-desktop|--no-niri-desktop)
+            if [[ "$niri_desktop_mode" != "prompt" ]]; then
+                echo "ERROR: choose only one of --niri-desktop or --no-niri-desktop" >&2
+                exit 2
+            fi
+            niri_desktop_mode="${1#--}"
             ;;
         --gui|--no-gui)
             if [[ "$gui_mode" != "auto" ]]; then
@@ -465,6 +483,98 @@ else
             ;;
     esac
 fi
+
+add_niri_include() {
+    local label="$1" source_path="$2" mode="$3"
+    local target_path="$config_dir/niri/config.kdl"
+    local include_line="include \"$source_path\""
+    local home_include="" line found=false staged_path answer
+
+    [[ "$mode" != no-* ]] || return 0
+    if [[ ! -f "$source_path" ]]; then
+        echo "WARN: missing Niri $label module; skipping $source_path" >&2
+        return
+    fi
+    if [[ ! -f "$target_path" ]]; then
+        echo "Niri $label include skipped: no existing config at $target_path"
+        return
+    fi
+
+    if [[ "$source_path" == "$HOME/"* ]]; then
+        home_include="include \"~/${source_path#"$HOME/"}\""
+    fi
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        line="${line#"${line%%[![:space:]]*}"}"
+        if [[ "$line" == "$include_line" ||
+              ( -n "$home_include" && "$line" == "$home_include" ) ]]; then
+            found=true
+            break
+        fi
+    done < "$target_path"
+    if [[ "$found" == true ]]; then
+        echo "OK: Niri $label module already included in $target_path"
+        return
+    fi
+    if [[ "$label" == desktop ]] &&
+       grep -Eq '^[[:space:]]*(spawn-at-startup "(fcitx5|noctalia)"|prefer-no-csd([[:space:]]|$)|match app-id="(kitty|org\.kde\.kate|dev\.noctalia\.Noctalia)"|Mod\+T hotkey-overlay-title="Open Terminal: Kitty")' "$target_path"; then
+        echo "WARN: inline desktop settings found in $target_path; move them before adding the desktop include." >&2
+        return
+    fi
+    if [[ -L "$target_path" ]]; then
+        echo "WARN: Niri config is a symlink; add the include in its source file: $target_path" >&2
+        return
+    fi
+
+    if [[ "$mode" == prompt ]]; then
+        mode="skip"
+        if [[ "$dry_run" == true ]]; then
+            echo "WOULD ASK: Add Niri $label include? (y/n)"
+        elif [[ -t 0 ]]; then
+            while true; do
+                printf 'Add Niri %s include to %s? [y/N] ' "$label" "$target_path"
+                if ! read -r answer; then
+                    break
+                fi
+                case "$answer" in
+                    y|Y|yes|YES) mode="add"; break ;;
+                    n|N|no|NO|'') break ;;
+                    *) echo "Enter y or n." ;;
+                esac
+            done
+        fi
+    else
+        mode="add"
+    fi
+    [[ "$mode" == add ]] || return 0
+
+    if [[ "$dry_run" == true ]]; then
+        echo "WOULD ADD: $include_line to $target_path (with backup)"
+        return
+    fi
+
+    staged_path="$config_dir/niri/.my-dotfiles-config-$$"
+    cp -p -- "$target_path" "$staged_path"
+    printf '\n%s\n' "$include_line" >> "$staged_path"
+    if command -v niri >/dev/null 2>&1 && ! niri validate -c "$staged_path"; then
+        rm -f -- "$staged_path"
+        echo "ERROR: Niri config validation failed; original left untouched." >&2
+        exit 1
+    fi
+    if [[ -z "$backup_dir" ]]; then
+        backup_dir="${XDG_STATE_HOME:-$HOME/.local/state}/my-dotfiles/backups/$(date +%Y%m%d-%H%M%S)-$$"
+        mkdir -p -- "$backup_dir"
+    fi
+    if [[ ! -e "$backup_dir/niri-config.kdl" ]] &&
+       ! cp -p -- "$target_path" "$backup_dir/niri-config.kdl"; then
+        rm -f -- "$staged_path"
+        exit 1
+    fi
+    mv -- "$staged_path" "$target_path"
+    echo "Added Niri $label include: $target_path"
+}
+
+add_niri_include keyboard "$repo_dir/niri/keyboard.kdl" "$niri_mode"
+add_niri_include desktop "$repo_dir/niri/desktop.kdl" "$niri_desktop_mode"
 
 if [[ -n "$backup_dir" ]]; then
     echo

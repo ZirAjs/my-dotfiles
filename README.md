@@ -1,11 +1,60 @@
 # my-dotfiles
 
-Configuration for Alacritty, Bookokrat, btop, Kitty, Neovim, tmux, Yazi,
-Zathura, Zsh, and the terminal file chooser portal.
+Configuration for Alacritty, Bookokrat, btop, Kitty, Neovim, Niri, tmux,
+Yazi, Zathura, Zsh, and the terminal file chooser portal.
 
-Niri, systemd, and Noctalia configuration are intentionally not installed.
-`snippets/niri-user.kdl` preserves only the changes made to Niri's packaged
-default as a reference.
+Niri, systemd, and Noctalia configuration directories are intentionally not
+linked. The installer can add shared keyboard and desktop includes to an
+existing local Niri config.
+
+Niri 25.11 or newer can load a tracked keyboard module while keeping
+machine-specific output settings in its local config. The tracked
+`niri/keyboard.kdl` maps Caps Lock to an additional Ctrl key with
+`ctrl:nocaps` and keeps `korean:ralt_hangul` for the right Alt Hangul key.
+Interactive `./install.sh` asks `Add Niri keyboard include ...? [y/N]` when an
+existing Niri config needs it. Use `--niri` or `--no-niri` for unattended runs;
+the default is to skip it without a terminal. The installer appends an absolute
+path, checks the result with `niri validate` when Niri is installed, and saves
+a copy of the original in the normal backup directory. It never replaces the
+Niri config directory and skips symlinked Niri config files.
+
+To add the include manually, put this at the top level of the active
+`~/.config/niri/config.kdl`, after the existing `input` block. Adjust the path
+if the repository is elsewhere:
+
+```kdl
+include "~/my-dotfiles/niri/keyboard.kdl"
+```
+
+The `~` path form requires Niri 26.04 or newer. For Niri 25.11 through
+26.03, use the absolute repository path. Niri reloads included files when
+they change. Keep monitor `output` blocks only in the local config; Niri does
+not merge two definitions of the same output.
+
+`niri/desktop.kdl` contains the portable, app-dependent Niri changes:
+Fcitx 5 and Noctalia startup, window rules, `prefer-no-csd`, and custom binds.
+The installer asks separately whether to include it when it is missing; use
+`--niri-desktop` or `--no-niri-desktop` for unattended runs. Include it only on
+machines with those applications. When migrating an existing config, first
+remove equivalent inline startup commands and window rules so they do not run
+twice. The installer skips the desktop include when it finds these inline
+settings. To include it manually:
+
+```kdl
+include "~/my-dotfiles/niri/desktop.kdl"
+```
+
+Keep monitor `output` blocks, the disabled default Waybar startup, and the
+removed default Fuzzel bind in the local config. Install and configure
+`fcitx5-hangul` separately for Korean input; the Caps Lock mapping belongs to
+Niri, not to the input method.
+
+PDF default applications are stored in `~/.config/mimeapps.list`. Set Zathura
+once on a new machine, if desired, with:
+
+```sh
+xdg-mime default org.pwmt.zathura.desktop application/pdf
+```
 
 ## Link configs
 
@@ -67,7 +116,8 @@ The global flags --overwrite, --backup, and --skip apply one choice to every
 conflict. Choose only one action flag; any one of them can be combined with
 --dry-run.
 
-Backup mode stores originals below:
+Backup mode stores originals below, and Niri include edits always save a copy
+there:
 
     ${XDG_STATE_HOME:-$HOME/.local/state}/my-dotfiles/backups/
 

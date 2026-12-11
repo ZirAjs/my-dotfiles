@@ -1,39 +1,22 @@
-// Reference-only Niri fragment containing changes made to the packaged default.
-// This repository does not install or link Niri. Copy the parts you still want
-// into your active Niri configuration and adjust output names per machine.
-
-input {
-    keyboard {
-        xkb {
-            layout "us"
-            options "korean:ralt_hangul"
-        }
-    }
-}
-
-output "HDMI-A-1" {
-    position x=0 y=0
-    transform "normal"
-}
-
-output "eDP-1" {
-    position x=1200 y=0
-}
-
+// Shared desktop preferences. Include only on machines with these apps.
 spawn-at-startup "fcitx5" "-d"
 spawn-at-startup "noctalia"
 
-// Run this once from a shell instead of on every Niri startup:
-// xdg-mime default org.pwmt.zathura.desktop application/pdf
-
-window-rule {
-    geometry-corner-radius 12
-    clip-to-geometry true
-}
+prefer-no-csd
 
 window-rule {
     match app-id="kitty"
     draw-border-with-background false
+}
+
+window-rule {
+    match app-id="org.kde.kate"
+    open-floating true
+}
+
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
 }
 
 window-rule {
@@ -45,6 +28,7 @@ window-rule {
 
 binds {
     Mod+T hotkey-overlay-title="Open Terminal: Kitty" { spawn "kitty"; }
+    Mod+Return { spawn-sh "kitty"; }
     Mod+Space hotkey-overlay-title="Open the Noctalia Launcher" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+S hotkey-overlay-title="Open the Noctalia Control Center" { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
     Mod+P hotkey-overlay-title="Niri Monitor" { spawn "noctalia" "msg" "panel-toggle" "zirajs/niri-monitor:panel"; }

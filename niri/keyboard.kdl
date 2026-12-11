@@ -1,0 +1,9 @@
+// Shared keyboard settings. Include this from the machine-local Niri config.
+input {
+    keyboard {
+        xkb {
+            layout "us"
+            options "korean:ralt_hangul,ctrl:nocaps"
+        }
+    }
+}
