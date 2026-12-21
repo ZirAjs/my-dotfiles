@@ -10,4 +10,5 @@ tmux/plugins/
 
 # Machine-local overlays generated or maintained outside this repository
 alacritty/themes/noctalia.toml
+bookokrat/config.yaml
 zsh/local.zsh

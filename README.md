@@ -93,6 +93,21 @@ When GUI configs are included, the installer creates an empty, Git-ignored
 `alacritty/themes/noctalia.toml` if absent. This keeps the fallback theme active
 without a missing-import warning; Noctalia can populate the file later.
 
+### Bookokrat
+
+The installer links the shared `bookokrat/keybindings.toml` into a local
+Bookokrat config directory and uses `bookokrat/defaults.yaml` to initialize
+`config.yaml` once. It migrates the old directory symlink and preserves its
+existing settings. Bookokrat saves the current zoom, pan, and render mode
+in the local `config.yaml` under `${XDG_CONFIG_HOME:-$HOME/.config}/bookokrat`.
+
+The PDF keys follow Zathura for common reading actions. Use `s` for fit width,
+`a` for fit height, `Space` and `Shift+Space` or `Backspace` to scroll by a
+screen, and `J` or `K` to change pages. In page mode, scrolling stops at the
+current page's edges. On a terminal that supports continuous PDF scrolling,
+press `Ctrl+W` then `Shift+S` to switch modes. Horizontal panning is visible
+when the PDF is wider than the viewport.
+
 ### Terminal file chooser portal
 
 GUI setup links `xdg-desktop-portal/niri-portals.conf` and

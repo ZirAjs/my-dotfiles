@@ -14,7 +14,70 @@
 # Groups `all`, `normal`, `popup` apply across multiple contexts.
 # Use "nop" as the action to disable a default binding.
 
-# PDF reader: h/l pan horizontally at any zoom level; j/k already scroll vertically.
+# Space scrolls in PDFs. Move the global Space sequences to Ctrl+W because
+# Bookokrat checks global prefixes before sending input to the reader.
+[global]
+"<Space><gt>" = "nop"
+"<Space><lt>" = "nop"
+"<Space>C" = "nop"
+"<Space>D" = "nop"
+"<Space>F" = "nop"
+"<Space>S" = "nop"
+"<Space>a" = "nop"
+"<Space>c" = "nop"
+"<Space>d" = "nop"
+"<Space>f" = "nop"
+"<Space>g" = "nop"
+"<Space>h" = "nop"
+"<Space>j" = "nop"
+"<Space>l" = "nop"
+"<Space>o" = "nop"
+"<Space>s" = "nop"
+"<Space>t" = "nop"
+"<Space>w" = "nop"
+"<Space>z" = "nop"
+
+"<C-w><gt>" = "reset_nav_panel_width"
+"<C-w><lt>" = "reset_nav_panel_width"
+"<C-w>C" = "copy_toc_item"
+"<C-w>D" = "toggle_pdf_page_layout"
+"<C-w>F" = "open_book_search_fresh"
+"<C-w>S" = "toggle_pdf_render_mode"
+"<C-w>a" = "toggle_comments_viewer"
+"<C-w>c" = "copy_chapter_text"
+"<C-w>d" = "toggle_book_stats"
+"<C-w>f" = "open_book_search"
+"<C-w>g" = "go_to_page"
+"<C-w>h" = "toggle_reading_history"
+"<C-w>j" = "toggle_justify_text"
+"<C-w>l" = "lookup_selection"
+"<C-w>o" = "open_external_viewer"
+"<C-w>s" = "open_settings"
+"<C-w>t" = "open_theme_selector"
+"<C-w>w" = "toggle_pdf_watching"
+"<C-w>z" = "toggle_zen_mode"
+
+# Zathura-style PDF navigation and zoom.
 [pdf]
+"<Space>" = "scroll_page_down"
+"<S-Space>" = "scroll_page_up"
+"<BS>" = "scroll_page_up"
+"<Left>" = "pan_left"
+"<Right>" = "pan_right"
+"<PageDown>" = "next_page"
+"<PageUp>" = "prev_page"
+"J" = "next_page"
+"K" = "prev_page"
 "h" = "pan_left"
 "l" = "pan_right"
+"a" = "zoom_reset"
+"s" = "zoom_fit_width"
+"A" = "add_comment"
+"z" = "nop"
+"zI" = "zoom_in"
+"zO" = "zoom_out"
+
+[pdf_normal]
+"<Space>" = "scroll_page_down"
+"<S-Space>" = "scroll_page_up"
+"<BS>" = "scroll_page_up"

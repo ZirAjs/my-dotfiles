@@ -68,7 +68,6 @@ while [[ $# -gt 0 ]]; do
 done
 
 packages=(
-    bookokrat
     btop
     nvim
     tmux
@@ -284,6 +283,104 @@ install_new_link() {
     finish_transaction
 }
 
+install_bookokrat() {
+    local source_dir="$repo_dir/bookokrat"
+    local target_dir="${XDG_CONFIG_HOME:-$config_dir}/bookokrat"
+    local source="$source_dir/keybindings.toml" target="$target_dir/keybindings.toml"
+    local seed="$source_dir/defaults.yaml" settings="$target_dir/config.yaml"
+    local staged action selected_action migration
+
+    if [[ -L "$target_dir" ]] &&
+       [[ "$(readlink -f -- "$target_dir")" == "$source_dir" ]]; then
+        if [[ "$dry_run" == true ]]; then
+            echo "WOULD MIGRATE: $target_dir to local settings and linked keybindings"
+            return
+        fi
+        (
+            migration="$(mktemp -d -- "${target_dir%/*}/.my-dotfiles-bookokrat.XXXXXX")"
+            trap '
+                if [[ -L "$migration/original" && ! -e "$target_dir" && ! -L "$target_dir" ]]; then
+                    mv -T -- "$migration/original" "$target_dir"
+                fi
+                rm -rf -- "$migration"
+            ' EXIT
+            trap 'exit 1' HUP INT TERM
+            mkdir -- "$migration/config"
+            if [[ -f "$settings" ]]; then
+                cp -p -- "$settings" "$migration/config/config.yaml"
+            else
+                install -m 600 -- "$seed" "$migration/config/config.yaml"
+            fi
+            if [[ -f "$settings.bak" ]]; then
+                cp -p -- "$settings.bak" "$migration/config/config.yaml.bak"
+            fi
+            ln -s -- "$source" "$migration/config/keybindings.toml"
+            mv -T -- "$target_dir" "$migration/original"
+            mv -T -- "$migration/config" "$target_dir"
+        )
+        echo "Migrated: $target_dir to local settings and linked keybindings"
+        return
+    fi
+
+    if [[ -L "$target_dir" || ( -e "$target_dir" && ! -d "$target_dir" ) ]]; then
+        echo "WARN: expected a local Bookokrat directory; skipping $target_dir" >&2
+        return
+    fi
+    if [[ "$dry_run" != true ]]; then
+        mkdir -p -- "$target_dir"
+    fi
+    if [[ ! -e "$settings" && ! -L "$settings" ]]; then
+        if [[ "$dry_run" == true ]]; then
+            echo "WOULD CREATE: $settings from $seed"
+        else
+            # A running Bookokrat may create its config before the installer does.
+            (umask 077; set -o noclobber; cat -- "$seed" > "$settings")
+            echo "Created local Bookokrat settings: $settings"
+        fi
+    fi
+    if [[ -L "$target" && "$(readlink -f -- "$target")" == "$source" ]]; then
+        echo "OK: already linked $target"
+        return
+    fi
+    if [[ ! -e "$target" && ! -L "$target" ]]; then
+        if [[ "$dry_run" == true ]]; then
+            echo "WOULD LINK: $target -> $source"
+        else
+            ln -s -- "$source" "$target"
+            echo "Linked: $target -> $source"
+        fi
+        return
+    fi
+
+    action="$default_action"
+    if [[ "$action" == "prompt" ]]; then
+        choose_file_action "$target"
+        action="$selected_action"
+    fi
+    if [[ "$action" == "skip" ]]; then
+        echo "Skipped: $target"
+        return
+    fi
+    if [[ "$dry_run" == true ]]; then
+        echo "WOULD REPLACE ($action): $target -> $source"
+        return
+    fi
+    if [[ "$action" == "backup" ]]; then
+        if [[ -z "$backup_dir" ]]; then
+            backup_dir="${XDG_STATE_HOME:-$HOME/.local/state}/my-dotfiles/backups/$(date +%Y%m%d-%H%M%S)-$$"
+        fi
+        mkdir -p -- "$backup_dir"
+        cp -a -- "$target" "$backup_dir/bookokrat-keybindings.toml"
+    fi
+    staged="$target_dir/.my-dotfiles-keybindings-$$"
+    make_staged_link "$source" "$staged"
+    if ! mv -Tf -- "$staged" "$target"; then
+        rm -f -- "$staged"
+        return 1
+    fi
+    echo "Linked: $target -> $source"
+}
+
 echo "Repository: $repo_dir"
 echo "Target:     $config_dir"
 echo "Mode:       $default_action"
@@ -307,6 +404,7 @@ if [[ -f "$zsh_local_example" && ! -e "$zsh_local" ]]; then
 fi
 
 backup_dir=""
+install_bookokrat
 
 if [[ "$gui_mode" == "gui" && -d "$repo_dir/alacritty/themes" ]]; then
     alacritty_local_theme="$repo_dir/alacritty/themes/noctalia.toml"

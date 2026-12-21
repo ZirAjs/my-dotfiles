@@ -1,0 +1,4 @@
+# Copied once when no local Bookokrat config exists.
+version: 3
+theme: "Oceanic Next"
+pdf_render_mode: scroll
