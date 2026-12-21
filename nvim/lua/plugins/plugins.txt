@@ -10,7 +10,7 @@ chentoast/marks.nvim             visible and navigable marks
 mason-org/mason.nvim             language server installer
 mason-org/mason-lspconfig.nvim   Mason language server list
 neovim/nvim-lspconfig            LSP server definitions
-stevearc/oil.nvim                file explorer
+nvim-mini/mini.files             file explorer
 nvim-treesitter/nvim-treesitter  Treesitter parsers and queries
 lewis6991/gitsigns.nvim          Git signs and hunk actions
 nvim-lualine/lualine.nvim        statusline

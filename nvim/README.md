@@ -63,7 +63,7 @@ The plugin set is intentionally compact:
 - `marks.nvim` for visible marks and mark navigation
 - `mason.nvim` and `mason-lspconfig.nvim` for language server management
 - `nvim-lspconfig` for LSP server definitions
-- `oil.nvim` as the file explorer
+- `mini.files` as the file explorer
 - `nvim-treesitter` for syntax and indentation
 - `gitsigns.nvim` for Git hunk navigation and actions
 - `lualine.nvim` for the statusline
@@ -167,9 +167,10 @@ Macro recording with `q` is disabled in normal mode.
 
 ### Files
 
-| Key | Action |
-| --- | --- |
-| `-` | Open parent directory with Oil |
+Press `-` to open the current file's parent directory. To open another
+directory, use `:edit path/to/directory/` or run `nvim .`.
+In mini.files, use `h` to go to the parent directory, Enter to enter a
+directory or open a file and close the explorer, and `=` to apply filesystem edits.
 
 ### Trouble
 
