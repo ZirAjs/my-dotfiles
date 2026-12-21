@@ -2,6 +2,7 @@ zsh_config_dir="$HOME/.config/zsh"
 
 source "$zsh_config_dir/env.zsh"
 source "$zsh_config_dir/programs.zsh"
+source "$zsh_config_dir/aliases.zsh"
 
 if [[ -r "$zsh_config_dir/local.zsh" ]]; then
   source "$zsh_config_dir/local.zsh"
@@ -25,10 +26,6 @@ setopt INTERACTIVE_COMMENTS
 setopt AUTO_PUSHD
 setopt PUSHD_IGNORE_DUPS
 setopt PUSHD_SILENT
-
-# Color file listings in terminals, including detailed hidden-file listings.
-alias ls='ls --color=auto'
-alias la='ls -al'
 
 # Change directory by typing the name of the directory without cd
 setopt AUTO_CD

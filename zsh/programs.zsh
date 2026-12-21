@@ -28,7 +28,6 @@ fi
 # >>> Nvim initialize >>>
 export EDITOR="nvim"
 export VISUAL="nvim"
-alias vi="nvim"
 # <<< Nvim initialize <<<
 
 # >>> Yazi configuration >>>
