@@ -4,7 +4,7 @@ Personal Neovim configuration focused on a small, explicit Lua setup with lazy-l
 
 ## Requirements
 
-- Neovim 0.12.x, or Neovim 0.11.3+ through the bundled compatibility profile
+- Neovim 0.12.x or 0.13.x, or Neovim 0.11.3+ through the bundled compatibility profile
 - Git, for bootstrapping `lazy.nvim`
 - A C compiler/toolchain for native plugins and Treesitter parsers
 - `tree-sitter-cli` 0.26.1 or newer, `tar`, and `curl` for the Neovim 0.12 Treesitter setup
