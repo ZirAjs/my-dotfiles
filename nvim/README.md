@@ -150,7 +150,7 @@ Macro recording with `q` is disabled in normal mode.
 
 | Key | Mode | Action |
 | --- | --- | --- |
-| `s` | Normal, Visual, Operator-pending | Jump to a labeled match |
+| `<leader>j` | Normal, Visual, Operator-pending | Jump to a labeled match |
 | `S` | Normal, Visual, Operator-pending | Select a Treesitter node |
 | `r` | Operator-pending | Jump to a remote target |
 | `R` | Visual, Operator-pending | Search Treesitter nodes |
