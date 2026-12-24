@@ -3,7 +3,7 @@ input {
     keyboard {
         xkb {
             layout "us"
-            options "korean:ralt_hangul,ctrl:nocaps"
+            options "korean:ralt_hangul,caps:super"
         }
     }
 }
