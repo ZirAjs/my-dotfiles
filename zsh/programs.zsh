@@ -25,6 +25,12 @@ if command -v zoxide >/dev/null 2>&1; then
 fi
 # <<< zoxide initialize <<<
 
+# >>> atuin initialize >>>
+if command -v atuin >/dev/null 2>&1; then
+    eval "$(atuin init zsh)"
+fi
+# <<< atuin initialize <<<
+
 # >>> Nvim initialize >>>
 export EDITOR="nvim"
 export VISUAL="nvim"
