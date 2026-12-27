@@ -15,3 +15,6 @@ alias gds='git diff --staged'
 alias gc='git commit'
 alias gcm='git commit -m'
 alias gca='git commit --amend'
+
+# rsync
+alias rcp='rsync -ahH --partial --info=progress2'
